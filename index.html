@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NELIS | Governare le complessità</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <style>
+        :root {
+            --bg-color: #0E0F12;
+            --bg-deeper: #08080A;
+            --bg-lighter: #141518;
+            --text-main: #EAEAEA;
+            --text-muted: #8E8E8E;
+            --gold-light: #DFCeb0;
+            --gold-dark: #9A8256;
+            --gold-accent: #C7A76C;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-color); font-family: 'Manrope', sans-serif; color: var(--text-main); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        /* HEADER */
+        header { position: absolute; top: 0; width: 100%; padding: 2rem 5vw; display: flex; justify-content: space-between; align-items: center; z-index: 100; pointer-events: none; }
+        header * { pointer-events: auto; }
+        .brand-text { font-family: 'Playfair Display', serif; letter-spacing: 0.2em; text-transform: uppercase; font-size: 1.1rem; }
+        .menu-trig { font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; }
+        
+        /* MENU */
+        .overlay-menu { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(14, 15, 18, 0.98); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; backdrop-filter: blur(10px); }
+        .overlay-menu.active { opacity: 1; pointer-events: all; }
+        .menu-item { display: block; font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 4rem); color: var(--text-main); margin: 2vh 0; transition: 0.3s; }
+        .menu-item:hover { color: var(--gold-accent); font-style: italic; }
+        .close-btn { position: absolute; top: 2rem; right: 5vw; font-family: 'Space Mono'; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+
+        /* HERO */
+        .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20px; position: relative; z-index: 10; overflow: hidden; }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.8; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, rgba(14, 15, 18, 0.3) 0%, rgba(14, 15, 18, 0.8) 100%); z-index: 2; pointer-events: none; }
+        .hero-content-wrap { position: relative; z-index: 5; pointer-events: none; }
+        .hero-content-wrap a, .hero-content-wrap button { pointer-events: auto; }
+        .hero-logo-img { width: 110px; height: auto; margin-bottom: 2.5rem; filter: drop-shadow(0 0 30px rgba(199, 167, 108, 0.15)); }
+        .hero h1 { font-family: 'Playfair Display'; font-size: clamp(3rem, 5vw, 5rem); line-height: 1.1; margin-bottom: 1.5rem; background: linear-gradient(to right, #fff, #999); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-sub { font-weight: 300; font-size: 1.1rem; color: var(--text-muted); max-width: 550px; margin-bottom: 3rem; line-height: 1.6; }
+
+        /* CTA BUTTON */
+        .cta-container { opacity: 1; margin-top: 2rem; display: block; }
+        .cta-btn { text-decoration: none; color: var(--gold-accent); font-size: 0.95rem; letter-spacing: 0.05em; padding-bottom: 5px; border-bottom: 1px solid rgba(199, 167, 108, 0.3); transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); position: relative; cursor: pointer; }
+        .cta-btn::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 0%; height: 1px; background-color: var(--gold-accent); transition: width 0.5s ease; }
+        .cta-btn:hover::after { width: 100%; }
+        .cta-btn:hover { color: #EAEAEA; border-bottom-color: transparent; }
+
+        /* PHILOSOPHY */
+        .philosophy { padding: 12vh 5vw; background-color: var(--bg-deeper); text-align: center; border-top: 1px solid rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.03); position: relative; z-index: 10; }
+        .latin-term { font-family: 'Playfair Display'; font-style: italic; font-size: 2.2rem; color: var(--gold-light); margin-bottom: 1rem; }
+        .latin-def { color: var(--text-muted); line-height: 1.8; font-size: 1.05rem; max-width: 700px; margin: 0 auto; }
+
+        /* CAROUSEL */
+        .services-carousel-section { position: relative; width: 100%; height: 100vh; background-color: var(--bg-color); overflow: hidden; display: flex; align-items: center; justify-content: center; border-top: 1px solid rgba(255,255,255,0.05); }
+        .slider { position: relative; width: 100%; height: 100%; list-style: none; overflow: hidden; }
+        .slider-item { position: absolute; top: 50%; transform: translateY(-50%); width: 240px; height: 360px; background-position: center; background-size: cover; border-radius: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); transition: transform 0.1s, left 0.75s, top 0.75s, width 0.75s, height 0.75s; z-index: 1; }
+        .slider-item:nth-child(1), .slider-item:nth-child(2) { left: 0; top: 0; width: 100%; height: 100%; transform: none; border-radius: 0; box-shadow: none; z-index: 0; }
+        .slider-item:nth-child(3) { left: 50%; z-index: 2; }
+        .slider-item:nth-child(4) { left: calc(50% + 260px); z-index: 1; }
+        .slider-item:nth-child(5) { left: calc(50% + 520px); z-index: 0; opacity: 0; }
+        .slider-item:nth-child(6) { left: calc(50% + 780px); z-index: 0; opacity: 0; }
+        .slider-content { width: min(40vw, 500px); position: absolute; top: 50%; left: 5vw; transform: translateY(-50%); color: var(--text-main); text-shadow: 0 5px 15px rgba(0,0,0,0.8); opacity: 0; display: none; z-index: 10; }
+        .slider-item:nth-child(2) .slider-content { display: block; animation: showContent 0.8s ease-in-out 0.4s forwards; }
+        @keyframes showContent { from { opacity: 0; transform: translateY(calc(-50% + 50px)); filter: blur(10px); } to { opacity: 1; transform: translateY(-50%); filter: blur(0); } }
+        .slider-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 5vw, 5rem); line-height: 1; margin-bottom: 1.5rem; color: var(--gold-light); }
+        .slider-desc { font-family: 'Manrope', sans-serif; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; color: #ddd; max-width: 450px; }
+        .slider-btn { padding: 1rem 2rem; background: transparent; color: var(--gold-accent); border: 1px solid var(--gold-accent); text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(5px); }
+        .slider-btn:hover { background: var(--gold-accent); color: #000; }
+        .slider-nav { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 1.5rem; }
+        .nav-btn { width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.3); color: #fff; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(5px); }
+        .nav-btn:hover { background: var(--gold-accent); border-color: var(--gold-accent); color: #000; }
+        .slider-item::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%); }
+
+        @media (max-width: 900px) {
+            .services-carousel-section { height: 100vh; }
+            .slider-content { top: 20%; left: 50%; transform: translate(-50%, -20%); width: 90%; text-align: center; }
+            .slider-title { font-size: 2.2rem; margin-bottom: 0.8rem; }
+            .slider-desc { font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 100%; }
+            .slider-item { width: 110px; height: 170px; top: 75%; transform: translateY(-75%); }
+            .slider-item:nth-child(3) { left: 10%; }
+            .slider-item:nth-child(4) { left: calc(10% + 125px); } 
+            .slider-nav { bottom: 2.5rem; z-index: 30; }
+            @keyframes showContent {
+                from { opacity: 0; transform: translate(-50%, calc(-20% + 30px)); filter: blur(10px); }
+                to { opacity: 1; transform: translate(-50%, -20%); filter: blur(0); }
+            }
+        }
+
+        /* METHOD */
+        .method { background-color: #0B0C0E; padding: 15vh 5vw; text-align: center; overflow: hidden; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 10; }
+        .method-headline { font-family: 'Playfair Display'; font-size: clamp(2.5rem, 4vw, 3.8rem); margin-bottom: 1.5rem; color: #fff; font-weight: 400; }
+        .method-sub { font-family: 'Manrope'; font-weight: 300; color: var(--text-muted); max-width: 650px; margin-bottom: 6rem; line-height: 1.7; font-size: 1.1rem; }
+        .noise-word { font-family: 'Playfair Display'; font-size: clamp(3.5rem, 8vw, 6.5rem); color: #1A1A1A; position: relative; cursor: default; user-select: none; margin: 0.5rem 0; transition: 0.5s; }
+        .noise-word::after { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: #333; }
+        .noise-word:hover { color: #111; filter: blur(4px); }
+        .vertical-sep { width: 1px; height: 80px; background: linear-gradient(to bottom, transparent, var(--gold-dark), transparent); margin: 5rem auto; }
+        .signal-word { font-family: 'Manrope'; font-weight: 600; font-size: clamp(1.4rem, 2.8vw, 2.2rem); letter-spacing: 0.3em; text-transform: uppercase; color: transparent; background: linear-gradient(to right, var(--gold-light), var(--gold-dark), var(--gold-light)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 5s linear infinite; }
+
+        /* PROTOCOL - FIX PER MOBILE OVERFLOW */
+        .protocol-section { background-color: var(--bg-lighter); padding: 18vh 5vw; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; border-top: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 10; }
+        .protocol-title { font-family: 'Playfair Display'; font-size: clamp(2.5rem, 4vw, 3.8rem); margin-bottom: 2.5rem; color: #fff; line-height: 1.1; }
+        .protocol-text { color: var(--text-muted); line-height: 1.8; font-size: 1.15rem; max-width: 500px; font-weight: 300; }
+        .protocol-steps { border-left: 1px solid rgba(199, 167, 108, 0.2); padding-left: 3.5rem; }
+        .step-item { margin-bottom: 4.5rem; position: relative; }
+        .step-item::before { content: ''; position: absolute; left: -3.85rem; top: 0.6rem; width: 10px; height: 10px; background-color: var(--bg-lighter); border: 1px solid var(--gold-dark); border-radius: 50%; }
+        .step-title { font-family: 'Playfair Display'; font-size: 1.8rem; margin-bottom: 0.8rem; color: #fff; font-weight: 500; }
+        .step-desc { font-family: 'Manrope'; font-size: 1rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* FIX SPECIFICO PER MOBILE (STOP OVERFLOW) */
+        @media (max-width: 900px) {
+            .protocol-section {
+                display: flex;
+                flex-direction: column;
+                gap: 3rem;
+                padding: 10vh 5vw;
+                overflow-x: hidden; /* Blocca l'overflow laterale */
+            }
+            .protocol-left {
+                padding-right: 0;
+                margin-bottom: 2rem;
+            }
+            /* Riduco il padding sinistro per far stare tutto nello schermo */
+            .protocol-steps {
+                padding-left: 1.5rem; /* Era 3.5rem */
+                margin-left: 5px;
+            }
+            /* Aggiusto la posizione del pallino */
+            .step-item::before {
+                left: -1.85rem; /* Aggiustato per il nuovo padding */
+            }
+            .protocol-title {
+                font-size: 2.2rem;
+                word-wrap: break-word;
+            }
+        }
+
+        .final-cta-section { background-color: var(--bg-color); height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; position: relative; z-index: 10; }
+        .final-headline { font-family: 'Playfair Display'; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.2; margin-bottom: 3rem; }
+        .text-gold { color: transparent; background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); -webkit-background-clip: text; font-style: italic; }
+        .magnetic-btn { display: inline-block; margin-top: 2rem; padding: 1.5rem 3rem; border: 1px solid var(--gold-dark); color: var(--text-main); font-family: 'Manrope'; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.2em; text-decoration: none; transition: all 0.4s ease; position: relative; overflow: hidden; z-index: 1; cursor: pointer; }
+        .magnetic-btn::after { content: ''; position: absolute; top: 0; left: 0; width: 0%; height: 100%; background-color: var(--gold-dark); z-index: -1; transition: width 0.4s cubic-bezier(0.19, 1, 0.22, 1); }
+        .magnetic-btn:hover::after { width: 100%; }
+        .magnetic-btn:hover { color: #0E0F12; border-color: var(--gold-dark); }
+
+        /* FOOTER */
+        footer { background-color: var(--bg-deeper); padding: 5rem 5vw; border-top: 1px solid rgba(255,255,255,0.05); display: grid; grid-template-columns: 1fr auto 1fr; align-items: flex-end; gap: 2rem; position: relative; z-index: 10; }
+        .footer-legal { font-family: 'Space Mono'; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #444; line-height: 1.8; }
+        .footer-center { display: flex; justify-content: center; align-items: center; }
+        .footer-logo-img { width: 120px; height: auto; opacity: 0.8; transition: opacity 0.3s ease; }
+        .footer-links { text-align: right; }
+        .footer-links a { color: #666; font-family: 'Manrope'; font-size: 0.85rem; margin-left: 25px; transition: color 0.3s ease; }
+        .footer-links a:hover { color: var(--gold-accent); }
+
+        @media (max-width: 900px) {
+            footer { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+            .footer-center { order: -1; }
+            .footer-links { text-align: center; }
+            .footer-links a { margin: 0 10px; display: inline-block; }
+        }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(8, 8, 10, 0.95); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; backdrop-filter: blur(10px); }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-container { background-color: var(--bg-color); width: 90%; max-width: 600px; padding: 3rem; position: relative; border: 1px solid rgba(199, 167, 108, 0.2); transform: translateY(20px); transition: transform 0.4s ease; }
+        .modal-overlay.active .modal-container { transform: translateY(0); }
+        .modal-close { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; }
+        .modal-title { font-family: 'Playfair Display'; font-size: 2.5rem; margin-bottom: 1rem; color: var(--text-main); }
+        .modal-subtitle { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 2.5rem; line-height: 1.5; }
+        
+        .form-group { margin-bottom: 1.5rem; text-align: left; }
+        .form-group label { display: block; font-family: 'Space Mono'; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-dark); margin-bottom: 0.5rem; }
+        .form-group input, .form-group textarea { width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 0.8rem 0; color: var(--text-main); font-family: 'Manrope'; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--gold-accent); }
+        
+        .btn-submit { width: 100%; background-color: transparent; border: 1px solid var(--gold-dark); color: var(--text-main); padding: 1rem; font-family: 'Manrope'; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.8rem; cursor: pointer; transition: all 0.3s; margin-top: 1rem; }
+        .btn-submit:hover { background-color: var(--gold-dark); color: var(--bg-color); }
+        .form-privacy { font-size: 0.65rem; color: #444; margin-top: 1.5rem; }
+        
+        #success-content { text-align: center; padding: 2rem 0; display: none; }
+        #success-content h2 { color: var(--gold-accent); margin-bottom: 1rem; font-family: 'Playfair Display'; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay-menu" id="navMenu">
+        <div class="close-btn" onclick="toggleMenu()">✕</div>
+        <ul style="list-style:none; text-align:center;">
+            <li><a href="#hero" class="menu-item" onclick="toggleMenu()">Home</a></li>
+            <li><a href="#philosophy" class="menu-item" onclick="toggleMenu()">Origine</a></li>
+            <li><a href="#services-section" class="menu-item" onclick="toggleMenu()">Servizi</a></li>
+            <li><a href="#method" class="menu-item" onclick="toggleMenu()">Metodo</a></li>
+            <li><a href="#protocol" class="menu-item" onclick="toggleMenu()">Protocollo</a></li>
+        </ul>
+    </div>
+
+    <header>
+        <div class="brand-text">NELIS</div>
+        <div class="menu-trig" onclick="toggleMenu()">MENU</div>
+    </header>
+
+    <section class="hero" id="hero">
+        <canvas id="canvas"></canvas>
+        <div class="hero-overlay"></div>
+        <div class="hero-content-wrap">
+            <img src="logoNelissoloN.png" alt="Nelis Emblem" class="hero-logo-img">
+            <h1>Governiamo<br>le complessità.</h1>
+            <p class="hero-sub">Trasformiamo il caos operativo in esecuzione controllata per asset ad alto valore.</p>
+            <div class="cta-container">
+                <a href="javascript:void(0)" class="cta-btn" onclick="openModal()">Richiedi un confronto riservato &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="philosophy" id="philosophy">
+        <div class="latin-term">Negotium + Facilis</div>
+        
+        <p class="latin-def">
+            <span style="display: block; margin-bottom: 1.5rem; font-size: 1.3rem; color: var(--text-main);">
+                Immagina il tuo prossimo cantiere.
+            </span>
+            Nelis nasce dalla crasi latina di Negotium (l'attività) e Facilis (ciò che fluisce senza ostacoli). Non semplifichiamo banalizzando, ma rimuoviamo l'attrito dalla complessità.
+            <br><br>
+            In pratica...hai il capitale e la visione. Ma appena partono i lavori, inizia il labirinto: ingegneri che non parlano con i tecnici, permessi incastrati nella burocrazia, preventivi che lievitano inspiegabilmente, tempi che si allungano... <br><br>
+            
+            L'architetto pensa al design, l'impresa pensa al suo margine. <strong>Ma chi protegge i tuoi interessi?</strong><br><br>
+
+            Affidarsi a chi non fa gestione di mestiere significa bruciare tempo e denaro. <br>
+            Noi siamo l'anello mancante. Coordiniamo le teste, sblocchiamo le carte e garantiamo che il tuo investimento diventi realtà, nei tempi e costi stabiliti. <br><br>
+            
+            <em style="color: var(--gold-accent);">Tu metti la firma, noi ci prendiamo lo stress.</em>
+        </p>
+    </section>
+
+    <section class="services-carousel-section" id="services-section">
+        <div style="position: absolute; top: 5vh; left: 5vw; z-index: 20;">
+            <span class="sec-label" style="color: var(--gold-dark); font-family: 'Space Mono'; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.8rem;">Le 3 Dimensioni</span>
+        </div>
+        <ul class="slider">
+            <li class="slider-item" style="background-image: url('nelisproxy.png')">
+                <div class="slider-content">
+                    <h2 class="slider-title">Nelis Proxy</h2>
+                    <p class="slider-desc">La tua presenza, dove non sei. Per asset immobiliari e progetti corporate che richiedono tutela continua. Agiamo come garante fisico e giuridico degli interessi della proprietà.</p>
+                    <button class="slider-btn" onclick="openModal()">Approfondisci</button>
+                </div>
+            </li>
+            <li class="slider-item" style="background-image: url('nelissimmetry.png')">
+                <div class="slider-content">
+                    <h2 class="slider-title">Nelis Symmetry</h2>
+                    <p class="slider-desc">Il silenzio oltre il rumore. Filtriamo il caos operativo riducendolo a poche decisioni binarie. Ristabiliamo l'asimmetria informativa a tuo favore.</p>
+                    <button class="slider-btn" onclick="openModal()">Approfondisci</button>
+                </div>
+            </li>
+            <li class="slider-item" style="background-image: url('nelisabsolute.png')">
+                <div class="slider-content">
+                    <h2 class="slider-title">Nelis Absolute</h2>
+                    <p class="slider-desc">Dalla visione alla sostanza. Gestione integrale per progetti legacy, dove il risultato non ammette compromessi. Esecuzione totale, responsabilità unica.</p>
+                    <button class="slider-btn" onclick="openModal()">Approfondisci</button>
+                </div>
+            </li>
+            <li class="slider-item" style="background-image: url('nelisproxy.png')">
+                <div class="slider-content"><h2 class="slider-title">Nelis Proxy</h2><p class="slider-desc">Tutela continua per asset strategici.</p><button class="slider-btn" onclick="openModal()">Approfondisci</button></div>
+            </li>
+            <li class="slider-item" style="background-image: url('nelissimmetry.png')">
+                <div class="slider-content"><h2 class="slider-title">Nelis Symmetry</h2><p class="slider-desc">Ordine e chiarezza decisionale.</p><button class="slider-btn" onclick="openModal()">Approfondisci</button></div>
+            </li>
+            <li class="slider-item" style="background-image: url('nelisabsolute.png')">
+                <div class="slider-content"><h2 class="slider-title">Nelis Absolute</h2><p class="slider-desc">Esecuzione totale senza compromessi.</p><button class="slider-btn" onclick="openModal()">Approfondisci</button></div>
+            </li>
+        </ul>
+        <nav class="slider-nav">
+            <div class="nav-btn prev-btn"><ion-icon name="arrow-back-outline"></ion-icon></div>
+            <div class="nav-btn next-btn"><ion-icon name="arrow-forward-outline"></ion-icon></div>
+        </nav>
+    </section>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <section class="method" id="method">
+        <h2 class="method-headline">Un metodo che sottrae, non aggiunge.</h2>
+        <p class="method-sub">Non moltiplichiamo riunioni o report. Il nostro valore si misura in ciò che riusciamo a eliminare dal tuo orizzonte visivo.</p>
+        <div class="noise-word">Urgenze</div>
+        <div class="noise-word">Interferenze</div>
+        <div class="noise-word">Stress Decisionale</div>
+        <div class="vertical-sep"></div>
+        <div class="signal-word">CONTROLLO ASSOLUTO</div>
+    </section>
+
+    <section class="protocol-section" id="protocol">
+        <div class="protocol-left">
+            <span class="sec-label">Ingresso Selettivo</span>
+            <h2 class="protocol-title">Non un preventivo,<br>ma una diagnosi.</h2>
+            <p class="protocol-text">L'accesso a Nelis non è automatico. Operiamo esclusivamente attraverso un protocollo che garantisce l'allineamento tra la complessità del progetto e la nostra capacità di assorbirla totalmente.</p>
+        </div>
+        <div class="protocol-steps">
+            <div class="step-item"><h3 class="step-title">01. Allineamento</h3><p class="step-desc">Verifica preliminare di compatibilità tra visione del committente e metodo Nelis.</p></div>
+            <div class="step-item"><h3 class="step-title">02. Analisi della Complessità</h3><p class="step-desc">Mappatura degli attriti operativi, legali e finanziari che rallentano l'asset.</p></div>
+            <div class="step-item"><h3 class="step-title">03. Perimetro Operativo</h3><p class="step-desc">Definizione formale delle responsabilità delegate e degli esiti attesi.</p></div>
+        </div>
+    </section>
+
+    <section class="final-cta-section">
+        <h2 class="final-headline">Non tutti i progetti richiedono Nelis.<br><span class="text-gold">Quelli che contano, sì.</span></h2>
+        <a href="javascript:void(0)" class="magnetic-btn" onclick="openModal()">Avvia Diagnosi Preliminare</a>
+    </section>
+
+    <footer>
+        <div class="footer-legal">
+            Governare le complessità. ITALY / WORLDWIDE<br>
+            <div style="margin-top: 15px; text-transform: none;">
+                <a href="mailto:executive@grupponelis.it" style="color: #666; transition: color 0.3s;">executive@grupponelis.it</a><br>
+                <a href="tel:+393406697886" style="color: #666; transition: color 0.3s;">+39 340 669 7886</a>
+            </div>
+        </div>
+        <div class="footer-center"><img src="logonelistrasparente.png" alt="Nelis Full Logo" class="footer-logo-img" style="width: 120px;"></div>
+        <div class="footer-links">
+            <a href="privacy-policy.html">Privacy</a>
+            <a href="cookie-policy.html">Cookies</a>
+            <a href="terms.html">Terms</a>
+            <a href="#">LinkedIn</a>
+        </div>
+    </footer>
+
+    <div id="contactModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-close" onclick="closeModal()">✕</div>
+            
+            <div id="modal-initial-content">
+                <span class="sec-label">Protocollo di Contatto</span>
+                <h2 class="modal-title">Avvia il Confronto</h2>
+                <p class="modal-subtitle">I campi sottostanti sono il primo passo per l'analisi della complessità del vostro progetto.</p>
+                
+                <form id="contactForm" name="contact" method="POST" data-netlify="true">
+                    <input type="hidden" name="form-name" value="contact">
+                    
+                    <div class="form-group">
+                        <label for="name">NOME E COGNOME</label>
+                        <input type="text" id="name" name="name" required placeholder="Inserite il vostro nome">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">EMAIL PROFESSIONALE</label>
+                        <input type="email" id="email" name="email" required placeholder="email@esempio.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">NOTE PRELIMINARI (OPZIONALE)</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Descrivete brevemente il perimetro dell'asset o del progetto."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">INVIA RICHIESTA DI DIAGNOSI</button>
+                    <p class="form-privacy">I vostri dati saranno trattati con la massima riservatezza secondo il nostro protocollo di privacy.</p>
+                </form>
+            </div>
+
+            <div id="success-content">
+                <h2>Ricevuto.</h2>
+                <p class="modal-subtitle">La vostra richiesta è in fase di analisi. Sarete ricontattati per avviare il protocollo di diagnosi.</p>
+                <button class="btn-submit" onclick="closeModal()">CHIUDI</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() { document.getElementById('navMenu').classList.toggle('active'); }
+        function openModal() {
+            document.getElementById('modal-initial-content').style.display = 'block';
+            document.getElementById('success-content').style.display = 'none';
+            document.getElementById('contactModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() { document.getElementById('contactModal').classList.remove('active'); document.body.style.overflow = 'auto'; }
+        window.onclick = function(event) { if (event.target == document.getElementById('contactModal')) closeModal(); }
+
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(contactForm);
+                fetch("/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams(formData).toString(),
+                })
+                .then(() => {
+                    document.getElementById('modal-initial-content').style.display = 'none';
+                    document.getElementById('success-content').style.display = 'block';
+                })
+                .catch(() => alert("Errore invio. Riprovare."));
+            });
+        }
+    </script>
+
+    <script type="module">
+        import TubesCursor from "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js"
+        const app = TubesCursor(document.getElementById('canvas'), {
+            tubes: { colors: ["#C7A76C", "#DFCeb0", "#9A8256"], lights: { intensity: 200, colors: ["#C7A76C", "#ffffff"] } }
+        });
+
+        const sliderList = document.querySelector('.slider');
+        const nextBtn = document.querySelector('.next-btn');
+        const prevBtn = document.querySelector('.prev-btn');
+
+        function activateSlider(e) {
+            const items = document.querySelectorAll('.slider-item');
+            if (e.target.closest('.next-btn')) { sliderList.append(items[0]); }
+            if (e.target.closest('.prev-btn')) { sliderList.prepend(items[items.length - 1]); }
+        }
+        if(nextBtn && prevBtn) {
+            nextBtn.addEventListener('click', activateSlider);
+            prevBtn.addEventListener('click', activateSlider);
+        }
+    </script>
+</body>
+</html>
